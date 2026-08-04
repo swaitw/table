@@ -1,39 +1,62 @@
 {
   "name": "@tanstack/table-core",
-  "author": "Tanner Linsley",
-  "version": "8.0.0-beta.9",
+  "version": "9.0.0-beta.80",
   "description": "Headless UI for building powerful tables & datagrids for TS/JS.",
+  "author": "Tanner Linsley",
   "license": "MIT",
-  "homepage": "https://github.com/tanstack/table#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tanstack/table.git"
+    "url": "https://github.com/TanStack/table.git",
+    "directory": "packages/table-core"
   },
-  "publishConfig": {
-    "registry": "https://registry.npmjs.org/"
+  "homepage": "https://tanstack.com/table",
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/tannerlinsley"
   },
   "keywords": [
     "react",
     "vue",
     "solid",
+    "svelte",
+    "lit",
+    "angular",
     "table",
     "table-core",
-    "datagrid"
+    "datagrid",
+    "tanstack-intent"
   ],
-  "funding": {
-    "type": "github",
-    "url": "https://github.com/sponsors/tannerlinsley"
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./experimental-worker-plugin": "./dist/experimental-worker-plugin.js",
+    "./flex-render": "./dist/flex-render.js",
+    "./reactivity": "./dist/reactivity.js",
+    "./static-functions": "./dist/static-functions.js",
+    "./store-reactivity-bindings": "./dist/store-reactivity-bindings.js",
+    "./package.json": "./package.json"
   },
-  "module": "build/esm/index.js",
-  "main": "build/cjs/index.js",
-  "browser": "build/umd/index.production.js",
-  "types": "build/types/index.d.ts",
   "sideEffects": false,
   "engines": {
-    "node": ">=12"
+    "node": ">=20"
   },
   "files": [
-    "build",
-    "src"
-  ]
+    "dist",
+    "skills"
+  ],
+  "scripts": {
+    "clean": "rimraf ./build && rimraf ./dist",
+    "lint:fix": "eslint ./src --fix",
+    "test:eslint": "eslint ./src",
+    "test:coverage": "vitest run --coverage",
+    "test:lib": "vitest",
+    "test:lib:dev": "pnpm test:lib --watch",
+    "test:types": "tsc && tsc -p tests/tsconfig.declaration-emit.json",
+    "test:build": "publint --strict",
+    "build": "tsdown && node ../../scripts/rewrite-table-core-dts.mjs"
+  },
+  "dependencies": {
+    "@tanstack/store": "^0.11.0"
+  }
 }

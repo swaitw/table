@@ -1,44 +1,69 @@
 {
   "name": "@tanstack/react-table",
-  "author": "Tanner Linsley",
-  "version": "8.0.0-beta.9",
+  "version": "9.0.0-beta.80",
   "description": "Headless UI for building powerful tables & datagrids for React.",
+  "author": "Tanner Linsley",
   "license": "MIT",
-  "homepage": "https://github.com/tanstack/table#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tanstack/table.git"
+    "url": "https://github.com/TanStack/table.git",
+    "directory": "packages/react-table"
   },
-  "publishConfig": {
-    "registry": "https://registry.npmjs.org/"
+  "homepage": "https://tanstack.com/table",
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/tannerlinsley"
   },
   "keywords": [
     "react",
     "table",
     "react-table",
-    "datagrid"
+    "datagrid",
+    "tanstack-intent"
   ],
-  "funding": {
-    "type": "github",
-    "url": "https://github.com/sponsors/tannerlinsley"
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./experimental-worker-plugin": "./dist/experimental-worker-plugin.js",
+    "./flex-render": "./dist/flex-render.js",
+    "./legacy": "./dist/legacy.js",
+    "./static-functions": "./dist/static-functions.js",
+    "./package.json": "./package.json"
   },
-  "module": "build/esm/index.js",
-  "main": "build/cjs/react-table/src/index.js",
-  "browser": "build/umd/index.production.js",
-  "types": "build/types/index.d.ts",
   "sideEffects": false,
   "engines": {
-    "node": ">=12"
+    "node": ">=20"
   },
   "files": [
-    "build",
-    "src"
+    "dist",
+    "skills"
   ],
+  "scripts": {
+    "clean": "rimraf ./build && rimraf ./dist",
+    "test:eslint": "eslint ./src",
+    "test:lib": "vitest --passWithNoTests",
+    "test:lib:dev": "pnpm test:lib --watch",
+    "test:types": "tsc",
+    "test:build": "publint --strict",
+    "build": "tsdown"
+  },
   "dependencies": {
-    "@tanstack/table-core": "8.0.0-beta.9"
+    "@tanstack/react-store": "^0.11.0",
+    "@tanstack/table-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@eslint-react/eslint-plugin": "^5.18.1",
+    "@testing-library/react": "^16.3.2",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "@vitejs/plugin-react": "^6.0.5",
+    "eslint-plugin-react-compiler": "19.1.0-rc.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
   },
   "peerDependencies": {
-    "react": ">=16",
-    "react-dom": ">=16"
+    "react": ">=18"
   }
 }

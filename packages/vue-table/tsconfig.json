@@ -1,12 +1,13 @@
 {
-  "composite": true,
-  "extends": "../../tsconfig.base.json",
+  "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "outDir": "./build/types"
+    "jsx": "preserve",
+    "jsxImportSource": "vue",
+    "moduleResolution": "Bundler",
+    "types": ["vue/jsx"],
+    "paths": {
+      "@tanstack/form-core": ["../form-core/src"]
+    }
   },
-  "files": ["src/index.ts"],
-  "include": [
-    "src"
-    //  "__tests__/**/*.test.*"
-  ]
+  "include": ["src", "tests", "vite.config.ts", "eslint.config.js"]
 }

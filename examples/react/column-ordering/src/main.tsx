@@ -1,120 +1,120 @@
 import React from 'react'
-import ReactDOM from 'react-dom'
-import faker from '@faker-js/faker'
-
+import ReactDOM from 'react-dom/client'
+import { faker } from '@faker-js/faker'
+import {
+  columnOrderingFeature,
+  columnVisibilityFeature,
+  createColumnHelper,
+  tableFeatures,
+  useTable,
+} from '@tanstack/react-table'
+import { makeData } from './makeData'
+import type { Person } from './makeData'
 import './index.css'
 
-import {
-  ColumnOrderState,
-  createTable,
-  getCoreRowModel,
-  useTableInstance,
-} from '@tanstack/react-table'
-import { makeData, Person } from './makeData'
+const features = tableFeatures({
+  columnOrderingFeature,
+  columnVisibilityFeature,
+})
 
-let table = createTable().setRowType<Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
-const defaultColumns = [
-  table.createGroup({
+const defaultColumns = columnHelper.columns([
+  columnHelper.group({
     header: 'Name',
-    footer: props => props.column.id,
-    columns: [
-      table.createDataColumn('firstName', {
-        cell: info => info.getValue(),
-        footer: props => props.column.id,
+    footer: (props) => props.column.id,
+    columns: columnHelper.columns([
+      columnHelper.accessor('firstName', {
+        cell: (info) => info.getValue(),
+        footer: (props) => props.column.id,
       }),
-      table.createDataColumn(row => row.lastName, {
+      columnHelper.accessor((row) => row.lastName, {
         id: 'lastName',
-        cell: info => info.getValue(),
+        cell: (info) => info.getValue(),
         header: () => <span>Last Name</span>,
-        footer: props => props.column.id,
+        footer: (props) => props.column.id,
       }),
-    ],
+    ]),
   }),
-  table.createGroup({
+  columnHelper.group({
     header: 'Info',
-    footer: props => props.column.id,
-    columns: [
-      table.createDataColumn('age', {
+    footer: (props) => props.column.id,
+    columns: columnHelper.columns([
+      columnHelper.accessor('age', {
         header: () => 'Age',
-        footer: props => props.column.id,
+        footer: (props) => props.column.id,
       }),
-      table.createGroup({
+      columnHelper.group({
         header: 'More Info',
-        columns: [
-          table.createDataColumn('visits', {
+        columns: columnHelper.columns([
+          columnHelper.accessor('visits', {
             header: () => <span>Visits</span>,
-            footer: props => props.column.id,
+            footer: (props) => props.column.id,
           }),
-          table.createDataColumn('status', {
+          columnHelper.accessor('status', {
             header: 'Status',
-            footer: props => props.column.id,
+            footer: (props) => props.column.id,
           }),
-          table.createDataColumn('progress', {
+          columnHelper.accessor('progress', {
             header: 'Profile Progress',
-            footer: props => props.column.id,
+            footer: (props) => props.column.id,
           }),
-        ],
+        ]),
       }),
-    ],
+    ]),
   }),
-]
+])
 
 function App() {
   const [data, setData] = React.useState(() => makeData(20))
   const [columns] = React.useState(() => [...defaultColumns])
 
-  const [columnVisibility, setColumnVisibility] = React.useState({})
-  const [columnOrder, setColumnOrder] = React.useState<ColumnOrderState>([])
+  const refreshData = () => setData(makeData(20))
+  const stressTest = () => setData(makeData(1_000))
 
-  const rerender = () => setData(() => makeData(20))
-
-  const instance = useTableInstance(table, {
-    data,
-    columns,
-    state: {
-      columnVisibility,
-      columnOrder,
+  const table = useTable(
+    {
+      features,
+      columns,
+      data,
+      // initialState: { columnOrder: ['lastName', 'firstName'] }, // set column order on first render
+      // atoms: { columnOrder: columnOrderAtom }, // preferred: own ordering state with an external atom
+      // state: { columnOrder }, // classic controlled state; pair with onColumnOrderChange
+      // onColumnOrderChange: setColumnOrder,
+      debugTable: true,
+      debugHeaders: true,
+      debugColumns: true,
     },
-    onColumnVisibilityChange: setColumnVisibility,
-    onColumnOrderChange: setColumnOrder,
-    getCoreRowModel: getCoreRowModel(),
-    debugTable: true,
-    debugHeaders: true,
-    debugColumns: true,
-  })
+    (state) => state, // default selector
+  )
 
   const randomizeColumns = () => {
-    instance.setColumnOrder(
-      faker.helpers.shuffle(instance.getAllLeafColumns().map(d => d.id))
+    table.setColumnOrder(
+      faker.helpers.shuffle(table.getAllLeafColumns().map((d) => d.id)),
     )
   }
 
   return (
-    <div className="p-2">
-      <div className="inline-block border border-black shadow rounded">
-        <div className="px-1 border-b border-black">
+    <div className="demo-root">
+      <div className="column-toggle-panel">
+        <div className="column-toggle-panel-header">
           <label>
             <input
-              {...{
-                type: 'checkbox',
-                checked: instance.getIsAllColumnsVisible(),
-                onChange: instance.getToggleAllColumnsVisibilityHandler(),
-              }}
+              type="checkbox"
+              checked={table.getIsAllColumnsVisible()}
+              onChange={table.getToggleAllColumnsVisibilityHandler()}
             />{' '}
             Toggle All
           </label>
         </div>
-        {instance.getAllLeafColumns().map(column => {
+        {table.getAllLeafColumns().map((column) => {
           return (
-            <div key={column.id} className="px-1">
+            <div key={column.id} className="column-toggle-row">
               <label>
                 <input
-                  {...{
-                    type: 'checkbox',
-                    checked: column.getIsVisible(),
-                    onChange: column.getToggleVisibilityHandler(),
-                  }}
+                  type="checkbox"
+                  checked={column.getIsVisible()}
+                  onChange={column.getToggleVisibilityHandler()}
                 />{' '}
                 {column.id}
               </label>
@@ -122,57 +122,79 @@ function App() {
           )
         })}
       </div>
-      <div className="h-4" />
-      <div className="flex flex-wrap gap-2">
-        <button onClick={() => rerender()} className="border p-1">
-          Regenerate
+      <div className="spacer-md" />
+      <div className="button-row">
+        <button
+          onClick={() => refreshData()}
+          className="demo-button demo-button-sm"
+        >
+          Regenerate Data
         </button>
-        <button onClick={() => randomizeColumns()} className="border p-1">
+        <button
+          onClick={() => stressTest()}
+          className="demo-button demo-button-sm"
+        >
+          Stress Test (1k rows)
+        </button>
+        <button
+          onClick={() => randomizeColumns()}
+          className="demo-button demo-button-sm"
+        >
           Shuffle Columns
         </button>
       </div>
-      <div className="h-4" />
+      <div className="spacer-md" />
       <table>
         <thead>
-          {instance.getHeaderGroups().map(headerGroup => (
+          {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
-              {headerGroup.headers.map(header => (
+              {headerGroup.headers.map((header) => (
                 <th key={header.id} colSpan={header.colSpan}>
-                  {header.isPlaceholder ? null : header.renderHeader()}
+                  {header.isPlaceholder ? null : (
+                    <table.FlexRender header={header} />
+                  )}
                 </th>
               ))}
             </tr>
           ))}
         </thead>
         <tbody>
-          {instance.getRowModel().rows.map(row => (
+          {table.getRowModel().rows.map((row) => (
             <tr key={row.id}>
-              {row.getVisibleCells().map(cell => (
-                <td key={cell.id}>{cell.renderCell()}</td>
+              {row.getVisibleCells().map((cell) => (
+                <td key={cell.id}>
+                  <table.FlexRender cell={cell} />
+                </td>
               ))}
             </tr>
           ))}
         </tbody>
         <tfoot>
-          {instance.getFooterGroups().map(footerGroup => (
+          {table.getFooterGroups().map((footerGroup) => (
             <tr key={footerGroup.id}>
-              {footerGroup.headers.map(header => (
+              {footerGroup.headers.map((header) => (
                 <th key={header.id} colSpan={header.colSpan}>
-                  {header.isPlaceholder ? null : header.renderFooter()}
+                  {header.isPlaceholder ? null : (
+                    <table.FlexRender footer={header} />
+                  )}
                 </th>
               ))}
             </tr>
           ))}
         </tfoot>
       </table>
-      <pre>{JSON.stringify(instance.getState().columnOrder, null, 2)}</pre>
+      <pre data-testid="table-state">
+        {JSON.stringify(table.state, null, 2)}
+      </pre>
     </div>
   )
 }
 
-ReactDOM.render(
+const rootElement = document.getElementById('root')
+if (!rootElement) throw new Error('Failed to find the root element')
+
+ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
     <App />
   </React.StrictMode>,
-  document.getElementById('root')
 )

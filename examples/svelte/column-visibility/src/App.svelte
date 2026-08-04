@@ -1,157 +1,128 @@
 <script lang="ts">
-  import { writable } from 'svelte/store'
-  import {
-    createTable,
-    getCoreRowModel,
-    createTableInstance,
-    getSortedRowModel,
+  import type {
+    ColumnDef,
+    ColumnVisibilityState,
+    Updater,
   } from '@tanstack/svelte-table'
+  import {
+    columnVisibilityFeature,
+    FlexRender,
+    createTable,
+    isFunction,
+    tableFeatures,
+  } from '@tanstack/svelte-table'
+  import { makeData, type Person } from './makeData'
   import './index.css'
 
-  type Person = {
-    firstName: string
-    lastName: string
-    age: number
-    visits: number
-    status: string
-    progress: number
-  }
+  let data = $state(makeData(1_000))
+  const refreshData = () => { data = makeData(1_000) }
+  const stressTest = () => { data = makeData(1_000_000) }
 
-  const table = createTable().setRowType<Person>()
-
-  const defaultData: Person[] = [
+  const columns: ColumnDef<typeof features, Person>[] = [
     {
-      firstName: 'tanner',
-      lastName: 'linsley',
-      age: 24,
-      visits: 100,
-      status: 'In Relationship',
-      progress: 50,
-    },
-    {
-      firstName: 'tandy',
-      lastName: 'miller',
-      age: 40,
-      visits: 40,
-      status: 'Single',
-      progress: 80,
-    },
-    {
-      firstName: 'joe',
-      lastName: 'dirte',
-      age: 45,
-      visits: 20,
-      status: 'Complicated',
-      progress: 10,
-    },
-  ]
-
-  const columns = [
-    table.createGroup({
       header: 'Name',
-      footer: props => props.column.id,
+      footer: (props) => props.column.id,
       columns: [
-        table.createDataColumn('firstName', {
-          cell: info => info.getValue(),
-          footer: props => props.column.id,
-        }),
-        table.createDataColumn(row => row.lastName, {
+        {
+          accessorKey: 'firstName',
+          cell: (info) => info.getValue(),
+          footer: (props) => props.column.id,
+        },
+        {
+          accessorFn: (row) => row.lastName,
           id: 'lastName',
-          cell: info => info.getValue(),
+          cell: (info) => info.getValue(),
           header: () => 'Last Name',
-          footer: props => props.column.id,
-        }),
+          footer: (props) => props.column.id,
+        },
       ],
-    }),
-    table.createGroup({
+    },
+    {
       header: 'Info',
-      footer: props => props.column.id,
+      footer: (props) => props.column.id,
       columns: [
-        table.createDataColumn('age', {
+        {
+          accessorKey: 'age',
           header: () => 'Age',
-          footer: props => props.column.id,
-        }),
-        table.createGroup({
+          footer: (props) => props.column.id,
+        },
+        {
           header: 'More Info',
           columns: [
-            table.createDataColumn('visits', {
+            {
+              accessorKey: 'visits',
               header: () => 'Visits',
-              footer: props => props.column.id,
-            }),
-            table.createDataColumn('status', {
+              footer: (props) => props.column.id,
+            },
+            {
+              accessorKey: 'status',
               header: 'Status',
-              footer: props => props.column.id,
-            }),
-            table.createDataColumn('progress', {
+              footer: (props) => props.column.id,
+            },
+            {
+              accessorKey: 'progress',
               header: 'Profile Progress',
-              footer: props => props.column.id,
-            }),
+              footer: (props) => props.column.id,
+            },
           ],
-        }),
+        },
       ],
-    }),
+    },
   ]
 
-  let columnVisibility = {}
+  const features = tableFeatures({ columnVisibilityFeature })
 
-  const setColumnVisibility = updater => {
-    if (updater instanceof Function) {
+  let columnVisibility = $state<ColumnVisibilityState>({})
+
+  function setColumnVisibility(updater: Updater<ColumnVisibilityState>) {
+    if (isFunction(updater)) {
       columnVisibility = updater(columnVisibility)
-    } else {
-      columnVisibility = updater
-    }
-    options.update(old => ({
-      ...old,
-      state: {
-        ...old.state,
-        columnVisibility,
-      },
-    }))
+    } else columnVisibility = updater
   }
 
-  const options = writable(
-    table.createOptions({
-      data: defaultData,
-      columns,
-      state: {
-        columnVisibility,
+  const table = createTable({
+    features,
+    get data() {
+      return data
+    },
+    columns,
+    state: {
+      get columnVisibility() {
+        return columnVisibility
       },
-      onColumnVisibilityChange: setColumnVisibility,
-      getCoreRowModel: getCoreRowModel(),
-      getSortedRowModel: getSortedRowModel(),
-      debugTable: true,
-    })
-  )
-
-  const rerender = () => {
-    options.update(options => ({
-      ...options,
-      data: defaultData,
-    }))
-  }
-  const instance = createTableInstance(table, options)
+    },
+    onColumnVisibilityChange: setColumnVisibility,
+    // initialState: { columnVisibility: { visits: false } }, // hide columns on first render
+    // atoms: { columnVisibility: columnVisibilityAtom }, // preferred: own visibility state with an external atom
+    // enableHiding: false, // prevent every column from being hidden; default true
+    debugTable: true,
+  })
 </script>
 
-<div class="p-2">
-  <div class="inline-block border border-black shadow rounded">
-    <div class="px-1 border-b border-black">
+<div class="demo-root">
+  <div>
+    <button onclick={() => refreshData()}>Regenerate Data</button>
+    <button onclick={() => stressTest()}>Stress Test (1M rows)</button>
+  </div>
+  <div class="column-toggle-panel">
+    <div class="column-toggle-panel-header">
       <label>
         <input
-          checked={$instance.getIsAllColumnsVisible()}
-          on:change={e => {
-            console.info($instance.getToggleAllColumnsVisibilityHandler()(e))
+          checked={table.getIsAllColumnsVisible()}
+          onchange={(e) => {
+            console.info(table.getToggleAllColumnsVisibilityHandler()(e))
           }}
           type="checkbox"
         />{' '}
         Toggle All
       </label>
     </div>
-    {#each $instance.getAllLeafColumns() as column}
-      <div class="px-1">
+    {#each table.getAllLeafColumns() as column}
+      <div class="column-toggle-row">
         <label>
           <input
             checked={column.getIsVisible()}
-            on:change={column.getToggleVisibilityHandler()}
+            onchange={column.getToggleVisibilityHandler()}
             type="checkbox"
           />{' '}
           {column.id}
@@ -159,15 +130,16 @@
       </div>
     {/each}
   </div>
-  <div class="h-4" />
+  <div class="spacer-md"></div>
   <table>
     <thead>
-      {#each $instance.getHeaderGroups() as headerGroup}
+      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)
+      }
         <tr>
-          {#each headerGroup.headers as header}
+          {#each headerGroup.headers as header (header.id)}
             <th colSpan={header.colSpan}>
               {#if !header.isPlaceholder}
-                <svelte:component this={header.renderHeader()} />
+                <FlexRender header={header} />
               {/if}
             </th>
           {/each}
@@ -175,23 +147,23 @@
       {/each}
     </thead>
     <tbody>
-      {#each $instance.getCoreRowModel().rows.slice(0, 20) as row}
+      {#each table.getCoreRowModel().rows.slice(0, 20) as row (row.id)}
         <tr>
-          {#each row.getVisibleCells() as cell}
+          {#each row.getVisibleCells() as cell (cell.id)}
             <td>
-              <svelte:component this={cell.renderCell()} />
+              <FlexRender cell={cell} />
             </td>
           {/each}
         </tr>
       {/each}
     </tbody>
     <tfoot>
-      {#each $instance.getFooterGroups() as footerGroup}
+      {#each table.getFooterGroups() as footerGroup (footerGroup.id)}
         <tr>
-          {#each footerGroup.headers as header}
+          {#each footerGroup.headers as header (header.id)}
             <th colSpan={header.colSpan}>
               {#if !header.isPlaceholder}
-                <svelte:component this={header.renderFooter()} />
+                <FlexRender footer={header} />
               {/if}
             </th>
           {/each}
@@ -199,8 +171,7 @@
       {/each}
     </tfoot>
   </table>
-  <div class="h-4" />
-  <button on:click={() => rerender()} class="border p-2"> Rerender </button>
-  <div class="h-4" />
-  <pre>{JSON.stringify($instance.getState().columnVisibility, null, 2)}</pre>
+  <div class="spacer-md"></div>
+  <pre data-testid="table-state">{JSON.stringify(table.store.get(), null, 2)
+  }</pre>
 </div>

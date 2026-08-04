@@ -1,12 +1,8 @@
 {
-  "composite": true,
-  "extends": "../../tsconfig.base.json",
+  "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "outDir": "./build/types"
+    "jsx": "preserve",
+    "jsxImportSource": "solid-js"
   },
-  "files": ["src/index.tsx"],
-  "include": [
-    "src"
-    //  "__tests__/**/*.test.*"
-  ]
+  "include": ["src", "eslint.config.js", "vite.config.ts", "tests"]
 }

@@ -65,12 +65,11 @@ export const rankings = {
   NO_MATCH: 0,
 } as const
 
-export type Ranking = typeof rankings[keyof typeof rankings]
+export type Ranking = (typeof rankings)[keyof typeof rankings]
 
 /**
- * Gets the highest ranking for value for the given item based on its values for the given keys
+ * Gets the highest ranking value for the given item based on its values for the given keys
  * @param {*} item - the item to rank
- * @param {Array} keys - the keys to get values from the item for the ranking
  * @param {String} value - the value to rank against
  * @param {Object} options - options to control the ranking
  * @return {{rank: Number, accessorIndex: Number, accessorThreshold: Number}} - the highest ranking
@@ -78,7 +77,7 @@ export type Ranking = typeof rankings[keyof typeof rankings]
 export function rankItem<TItem>(
   item: TItem,
   value: string,
-  options?: RankItemOptions<TItem>
+  options?: RankItemOptions<TItem>,
 ): RankingInfo {
   options = options || {}
 
@@ -112,7 +111,11 @@ export function rankItem<TItem>(
 
     let newRank = getMatchRanking(rankValue.itemValue, value, options)
 
-    const { minRanking, maxRanking, threshold } = rankValue.attributes
+    const {
+      minRanking,
+      maxRanking,
+      threshold = options.threshold,
+    } = rankValue.attributes
 
     if (newRank < minRanking && newRank >= rankings.MATCHES) {
       newRank = minRanking
@@ -122,8 +125,9 @@ export function rankItem<TItem>(
 
     newRank = Math.min(newRank, maxRanking) as Ranking
 
-    if (newRank > rankingInfo.rank) {
+    if (newRank >= threshold && newRank > rankingInfo.rank) {
       rankingInfo.rank = newRank
+      rankingInfo.passed = true
       rankingInfo.accessorIndex = i
       rankingInfo.accessorThreshold = threshold
       rankingInfo.rankedValue = rankValue.itemValue
@@ -143,7 +147,7 @@ export function rankItem<TItem>(
 function getMatchRanking<TItem>(
   testString: string,
   stringToRank: string,
-  options: RankItemOptions<TItem>
+  options: RankItemOptions<TItem>,
 ): Ranking {
   testString = prepareValueForComparison(testString, options)
   stringToRank = prepareValueForComparison(stringToRank, options)
@@ -206,9 +210,9 @@ function getMatchRanking<TItem>(
 function getAcronym(string: string): string {
   let acronym = ''
   const wordsInString = string.split(' ')
-  wordsInString.forEach(wordInString => {
+  wordsInString.forEach((wordInString) => {
     const splitByHyphenWords = wordInString.split('-')
-    splitByHyphenWords.forEach(splitByHyphenWord => {
+    splitByHyphenWords.forEach((splitByHyphenWord) => {
       acronym += splitByHyphenWord.substr(0, 1)
     })
   })
@@ -227,14 +231,14 @@ function getAcronym(string: string): string {
  */
 function getClosenessRanking(
   testString: string,
-  stringToRank: string
+  stringToRank: string,
 ): Ranking {
   let matchingInOrderCharCount = 0
   let charNumber = 0
   function findMatchingCharacter(
     matchChar: undefined | string,
     string: string,
-    index: number
+    index: number,
   ) {
     for (let j = index, J = string.length; j < J; j++) {
       const stringChar = string[j]
@@ -275,7 +279,7 @@ function getClosenessRanking(
  * @param {Object} b - the second item to sort
  * @return {Number} -1 if a should come first, 1 if b should come first, 0 if equal
  */
-export function compareItems<TItem>(a: RankingInfo, b: RankingInfo): number {
+export function compareItems<_TItem>(a: RankingInfo, b: RankingInfo): number {
   return a.rank === b.rank ? 0 : a.rank > b.rank ? -1 : 1
 }
 
@@ -287,10 +291,10 @@ export function compareItems<TItem>(a: RankingInfo, b: RankingInfo): number {
  */
 function prepareValueForComparison<TItem>(
   value: string,
-  { keepDiacritics }: RankItemOptions<TItem>
+  { keepDiacritics }: RankItemOptions<TItem>,
 ): string {
   // value might not actually be a string at this point (we don't get to choose)
-  // so part of preparing the value for comparison is ensure that it is a string
+  // so part of preparing the value for comparison is ensuring that it is a string
   value = `${value}` // toString
   if (!keepDiacritics) {
     value = removeAccents(value)
@@ -306,7 +310,7 @@ function prepareValueForComparison<TItem>(
  */
 function getItemValues<TItem>(
   item: TItem,
-  accessor: Accessor<TItem>
+  accessor: Accessor<TItem>,
 ): Array<string> {
   let accessorFn = accessor as AccessorFn<TItem>
 
@@ -336,7 +340,7 @@ function getItemValues<TItem>(
  */
 function getAllValuesToRank<TItem>(
   item: TItem,
-  accessors: ReadonlyArray<Accessor<TItem>>
+  accessors: ReadonlyArray<Accessor<TItem>>,
 ) {
   const allValues: Array<{
     itemValue: string
@@ -366,7 +370,7 @@ const defaultKeyAttributes = {
  * @return object containing the accessor's attributes
  */
 function getAccessorAttributes<TItem>(
-  accessor: Accessor<TItem>
+  accessor: Accessor<TItem>,
 ): AccessorAttributes {
   if (typeof accessor === 'function') {
     return defaultKeyAttributes
