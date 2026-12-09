@@ -1,44 +1,71 @@
 {
   "name": "@tanstack/react-table-devtools",
+  "version": "9.3.2",
+  "description": "React devtools for TanStack Table.",
   "author": "Tanner Linsley",
-  "version": "8.1.1",
-  "description": "Devtools for React Table",
   "license": "MIT",
-  "homepage": "https://github.com/tanstack/table#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tanstack/table.git"
+    "url": "git+https://github.com/TanStack/table.git",
+    "directory": "packages/react-table-devtools"
   },
-  "publishConfig": {
-    "registry": "https://registry.npmjs.org/"
-  },
-  "keywords": [
-    "react",
-    "table",
-    "react-table",
-    "datagrid"
-  ],
+  "homepage": "https://tanstack.com/table",
   "funding": {
     "type": "github",
     "url": "https://github.com/sponsors/tannerlinsley"
   },
-  "module": "build/esm/index.js",
-  "main": "build/cjs/index.js",
-  "browser": "build/umd/index.production.js",
-  "types": "build/types/index.d.ts",
+  "keywords": [
+    "react",
+    "tanstack",
+    "table",
+    "devtools",
+    "tanstack-intent"
+  ],
+  "scripts": {
+    "clean": "rimraf ./build && rimraf ./dist",
+    "lint": "eslint ./src",
+    "lint:fix": "eslint ./src --fix",
+    "test:eslint": "eslint ./src",
+    "test:lib": "vitest --passWithNoTests",
+    "test:lib:dev": "pnpm test:lib --watch",
+    "test:types": "tsc",
+    "test:build": "publint --strict",
+    "build": "tsdown"
+  },
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./production": "./dist/production.js",
+    "./package.json": "./package.json"
+  },
   "sideEffects": false,
   "engines": {
-    "node": ">=12"
+    "node": ">=20"
   },
   "files": [
-    "build/**",
-    "src"
+    "dist",
+    "skills"
   ],
-  "peerDependencies": {
-    "react": ">=16",
-    "react-dom": ">=16"
-  },
   "dependencies": {
-    "@tanstack/react-table": "8.0.0-alpha.1"
+    "@tanstack/devtools-utils": "^0.7.2",
+    "@tanstack/table-devtools": "workspace:*"
+  },
+  "devDependencies": {
+    "@eslint-react/eslint-plugin": "^5.30.2",
+    "@tanstack/table-core": "workspace:*",
+    "@types/react": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "eslint-plugin-react-compiler": "19.1.0-rc.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "react": "^19.3.1"
+  },
+  "peerDependencies": {
+    "@tanstack/react-devtools": ">=0.10.0",
+    "@tanstack/table-core": "^9.0.0",
+    "@types/react": ">=18.0.0",
+    "@types/react-dom": ">=18.0.0",
+    "react": ">=18",
+    "react-dom": ">=18"
   }
 }

@@ -1,23 +1,26 @@
 {
-  "name": "column-pinning",
-  "version": "0.0.0",
+  "name": "tanstack-vue-table-example-column-pinning",
+  "private": true,
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc --noEmit && vite build",
-    "preview": "vite preview --port 5050",
-    "typecheck": "vue-tsc --noEmit"
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint ./src",
+    "test:types": "vue-tsc",
+    "test:e2e": "PLAYWRIGHT_TEST_DIR=$PWD/tests/e2e playwright test --config ../../../playwright.config.ts"
   },
   "dependencies": {
-    "@faker-js/faker": "^6.3.1",
-    "@tanstack/vue-table": "8.1.4",
-    "vue": "^3.2.33"
+    "@faker-js/faker": "^10.6.0",
+    "@tanstack/vue-table": "^9.3.1",
+    "vue": "^3.5.45"
   },
   "devDependencies": {
-    "@types/node": "^16.11.27",
-    "@vitejs/plugin-vue": "^2.3.1",
-    "@vue/tsconfig": "^0.1.3",
-    "typescript": "~4.6.3",
-    "vite": "^2.9.5",
-    "vue-tsc": "^0.34.7"
+    "@rolldown/binding-wasm32-wasi": "~1.3.2",
+    "@types/node": "^26.6.6",
+    "@vitejs/plugin-vue": "^6.0.11",
+    "@vitejs/plugin-vue-jsx": "^5.1.6",
+    "typescript": "6.0.3",
+    "vite": "^8.3.8",
+    "vue-tsc": "^3.3.14"
   }
 }
